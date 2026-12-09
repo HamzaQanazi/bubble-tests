@@ -1,0 +1,107 @@
+﻿ID,Module,Title,Type,Priority,Preconditions,Steps,Test Data,Expected Result,Actual Result,Status,Automation Groups
+TC_LOG_001,Login,Login with valid credentials,Positive,High,Registered account (User A); user is logged out,"1. Open the Rainbow web login page
+2. Enter valid email, click Continue
+3. Enter valid password, click Connect",User A email + valid password,User lands on the Rainbow home page; user avatar/name is visible,,Not run,"smoke, regression, login"
+TC_LOG_002,Login,Login with wrong password,Negative,High,Registered account (User A),"1. Open login page
+2. Enter valid email, click Continue
+3. Enter wrong password, click Connect",User A email; password: Wrong@1234,Error message is shown; user stays on login page and is not logged in,,Not run,"regression, login, negative"
+TC_LOG_003,Login,Login with unregistered email,Negative,Medium,None,"1. Open login page
+2. Enter unregistered email, click Continue
+3. If a password step appears, enter any password and click Connect",notregistered_qa123@test.com,Login is refused with an error message; user is not logged in,,Not run,"regression, login, negative"
+TC_LOG_004,Login,Login with empty email,Negative,Medium,None,"1. Open login page
+2. Leave email empty
+3. Click Continue",Email: (empty),Continue is disabled or a validation message is shown; no navigation to password step,,Not run,"regression, login, negative"
+TC_LOG_005,Login,Logout ends the session,Positive,Medium,User A logged in,"1. Open the avatar/profile menu
+2. Click Log out
+3. Press browser Back",—,Login page is shown; Back does not restore the logged-in session,,Not run,"regression, login"
+TC_LOG_006,Login,Login with spaces around email and different letter case,Positive,Medium,Registered account (User A); user is logged out,"1. Open login page
+2. Enter User A's email in UPPERCASE with spaces before/after, click Continue
+3. Enter valid password, click Connect","""  USERA@EXAMPLE.COM  "" + valid password",Email is trimmed and treated case-insensitively; user logs in successfully,,Not run,"regression, login"
+TC_CRB_001,Create Bubble,Create bubble with a valid name,Positive,High,User A logged in,"1. Open the Bubbles section
+2. Click Create bubble
+3. Enter a name
+4. Click Create",Name: Auto_Bubble_<timestamp>,Bubble appears in the bubbles list with the entered name; User A is shown as owner,,Not run,"smoke, regression, create"
+TC_CRB_002,Create Bubble,Create bubble and add members during creation,Positive,High,User A logged in; User B and User C are A's contacts,"1. Click Create bubble
+2. Enter a name
+3. Add User B and User C in the members step
+4. Click Create","Name: Auto_Bubble_<timestamp>; members: User B, User C",Bubble is created; User B and User C appear in the member list (invited/pending),,Not run,"smoke, regression, create"
+TC_CRB_003,Create Bubble,Create bubble with empty name,Negative,High,User A logged in,"1. Click Create bubble
+2. Leave name empty
+3. Try to click Create",Name: (empty),Create is disabled or a validation message is shown; no bubble is created,,Not run,"regression, create, negative"
+TC_CRB_004,Create Bubble,Create bubble with name of spaces only,Negative,Medium,User A logged in,"1. Click Create bubble
+2. Enter only spaces in name
+3. Try to click Create","Name: ""     """,Create is disabled or a validation message is shown; no bubble is created,,Not run,"regression, create, negative"
+TC_CRB_005,Create Bubble,"Create bubble with special characters, Arabic text and emoji",Positive,Low,User A logged in,"1. Click Create bubble
+2. Enter the test name
+3. Click Create",Name: QA_#@!_فقاعة_🎉,Bubble is created; name is displayed exactly as entered in the list and header,,Not run,"regression, create"
+TC_CRB_007,Create Bubble,Cancel bubble creation,Positive,Low,User A logged in,"1. Click Create bubble
+2. Enter a name
+3. Click Cancel / close dialog",Name: Cancel_Test,Dialog closes; no new bubble appears in the list,,Not run,"regression, create"
+TC_INV_001,Invite Members,Invite one contact to an existing bubble,Positive,High,User A owns a bubble; User B is A's contact and not a member,"1. Open the bubble
+2. Open the members panel
+3. Click Add/Invite members
+4. Search and select User B
+5. Confirm",User B,User B appears in the member list with invited/pending status,,Not run,"smoke, regression, invite"
+TC_INV_002,Invite Members,Invite multiple contacts at once,Positive,Medium,"User A owns a bubble; B and C are contacts, not members","1. Open bubble > Add members
+2. Select User B and User C
+3. Confirm","User B, User C",Both users appear in the member list; member count increases by 2,,Not run,"regression, invite"
+TC_INV_003,Invite Members,Invitee accepts the invitation,Positive,High,Setup: User A creates a fresh bubble and invites User B (no dependency on TC_INV_001),"1. Log in as User B
+2. Open the bubble invitation
+3. Click Accept
+4. Log in as User A and check members",User B,Bubble appears in B's bubbles list; A sees B as an active member,,Not run,"regression, invite, multiuser"
+TC_INV_004,Invite Members,Invitee declines the invitation,Negative,Medium,Setup: User A creates a fresh bubble and invites User C,"1. Log in as User C
+2. Open the invitation
+3. Click Decline
+4. Log in as User A and check members",User C,Bubble does not appear in C's list; C is not an active member in A's view,,Not run,"regression, invite, negative, multiuser"
+TC_INV_005,Invite Members,Search for a non-existent user,Negative,Medium,User A owns a bubble,"1. Open bubble > Add members
+2. Search for a name that does not exist",Search: zzz_nouser_987,"""No result"" (or empty list) is shown; nobody can be added",,Not run,"regression, invite, negative"
+TC_INV_006,Invite Members,Invite a user who is already a member,Negative,Medium,User B is already a member of A's bubble,"1. Open bubble > Add members
+2. Search for User B",User B,User B cannot be selected/added again; member count is unchanged,,Not run,"regression, invite, negative"
+TC_INV_007,Invite Members,Plain member cannot invite others,Negative,Medium,User B is a member (not owner/organizer) of A's bubble,"1. Log in as User B
+2. Open the bubble members panel",User B,Add/Invite members option is not available to User B,,Not run,"regression, invite, negative, permissions, multiuser"
+TC_INV_008,Invite Members,Invite a non-contact by email,Positive,High,Setup: User A creates a fresh bubble,"1. Open bubble > Add members
+2. Enter an email address that is not a Rainbow contact
+3. Send the invitation",An email inbox you control (e.g. Gmail alias),Invitation is sent; the email appears in the member list as invited/pending; invitation email is received,,Not run,"regression, invite"
+TC_INV_009,Invite Members,Cancel a pending invitation,Positive,Medium,Setup: User A creates a bubble and invites User B; B does not respond,"1. Open members panel
+2. Open options for pending User B
+3. Cancel invitation / Remove
+4. Log in as User B",User B,B disappears from A's member list; B no longer sees the invitation,,Not run,"regression, invite, multiuser"
+TC_INV_010,Invite Members,Member promoted to organizer can invite,Positive,Medium,Setup: User A creates a bubble with User B as accepted member,"1. As A, open options for User B and make B organizer
+2. Log in as User B
+3. Open bubble > Add members, invite User C","User B, User C",Add members option is available to B; User C appears as invited,,Not run,"regression, invite, permissions, multiuser"
+TC_REM_001,Remove Members,Owner removes a member,Positive,High,User B is a member of A's bubble; User A logged in,"1. Open bubble members panel
+2. Open options for User B
+3. Click Remove
+4. Confirm",User B,User B disappears from the member list; member count decreases by 1,,Not run,"smoke, regression, remove"
+TC_REM_002,Remove Members,Cancel member removal,Positive,Low,User B is a member of A's bubble,"1. Open options for User B
+2. Click Remove
+3. Click Cancel in the confirmation",User B,User B remains in the member list,,Not run,"regression, remove"
+TC_REM_003,Remove Members,Removed member loses access,Positive,High,"Setup: User A creates a fresh bubble, adds User B, then removes B (no dependency on TC_REM_001)","1. Log in as User B
+2. Open bubbles list / the bubble",User B,Bubble is no longer active for B; B cannot send messages in it,,Not run,"regression, remove, multiuser"
+TC_REM_004,Remove Members,Owner cannot remove themselves,Negative,Medium,User A owns a bubble,"1. Open bubble members panel
+2. Open options for User A (owner)",User A,No Remove option is available for the owner,,Not run,"regression, remove, negative, permissions"
+TC_REM_005,Remove Members,Re-invite a removed member,Positive,Medium,"Setup: User A creates a bubble, adds User B, then removes B","1. Open bubble > Add members
+2. Search and select User B
+3. Confirm",User B,User B can be invited again and appears as invited; no error,,Not run,"regression, remove"
+TC_EDT_001,Edit Bubble,Edit bubble name with a valid value,Positive,High,User A owns a bubble,"1. Open bubble settings/edit
+2. Replace the name
+3. Click Save",New name: Edited_<timestamp>,New name is shown in the bubbles list and bubble header,,Not run,"smoke, regression, edit"
+TC_EDT_002,Edit Bubble,Edit bubble name to empty,Negative,High,User A owns a bubble,"1. Open bubble settings/edit
+2. Clear the name
+3. Try to Save",Name: (empty),Save is disabled or an error is shown; original name is kept,,Not run,"regression, edit, negative"
+TC_EDT_003,Edit Bubble,Plain member cannot edit bubble name,Negative,Medium,User B is a member of A's bubble,"1. Log in as User B
+2. Open the bubble settings",User B,Edit name option is not available to User B,,Not run,"regression, edit, negative, permissions, multiuser"
+TC_EDT_004,Edit Bubble,Edit bubble name to spaces only,Negative,Medium,Setup: User A creates a fresh bubble,"1. Open bubble settings/edit
+2. Enter only spaces, try to Save","""     """,Invalid value is rejected (Save/Apply disabled or error); original name is kept,,Not run,"regression, edit, negative"
+TC_DEL_001,Delete Bubble,Owner deletes a bubble,Positive,High,User A owns a bubble,"1. Open bubble options
+2. Click Delete
+3. Confirm",Bubble: Auto_Bubble_<timestamp>,Bubble is removed from A's bubbles list,,Not run,"smoke, regression, delete"
+TC_DEL_002,Delete Bubble,Cancel bubble deletion,Positive,Low,User A owns a bubble,"1. Open bubble options
+2. Click Delete
+3. Click Cancel",—,Bubble remains in the list unchanged,,Not run,"regression, delete"
+TC_DEL_003,Delete Bubble,Members no longer see a deleted bubble,Positive,Medium,"Setup: User A creates a bubble with User B as member, then deletes it (no dependency on TC_DEL_001)","1. Log in as User B
+2. Check bubbles list",User B,Deleted bubble is not active in B's list; B cannot send messages in it,,Not run,"regression, delete, multiuser"
+TC_DEL_004,Delete Bubble,Plain member cannot delete the bubble,Negative,Medium,User B is a member of A's bubble,"1. Log in as User B
+2. Open bubble options",User B,Delete option is not available to User B (only Leave),,Not run,"regression, delete, negative, permissions, multiuser"
+TC_DEL_005,Delete Bubble,Deleted bubble cannot be reached via old URL or search,Negative,Medium,"Setup: User A creates a bubble, copies its URL, then deletes it","1. Paste the old bubble URL in the browser
+2. Search for the bubble name in Rainbow search",Deleted bubble URL and name,Bubble does not open (error or redirect); search does not return it as an active bubble,,Not run,"regression, delete, negative"

@@ -16,6 +16,13 @@ pipeline {
         choice(name: 'BROWSER', choices: ['chrome', 'firefox'], description: 'Browser to run in (headless)')
     }
 
+    // display names are not secrets; the emails and passwords come from the Jenkins credentials below
+    environment {
+        USERA_DISPLAYNAME = 'Hamza T1'
+        USERB_DISPLAYNAME = 'Hamza T2'
+        USERC_DISPLAYNAME = 'Hamza T3'
+    }
+
     options {
         timestamps()
         timeout(time: 90, unit: 'MINUTES')

@@ -6,7 +6,7 @@ pipeline {
 
     tools {
         maven 'Maven3'   // Manage Jenkins > Tools: rename to match your Maven installation
-        jdk 'JDK17'      // Manage Jenkins > Tools: rename to match your JDK installation
+        jdk 'JDK25'      // Manage Jenkins > Tools: must match the JDK name configured there (the project compiles for Java 17+)
     }
 
     parameters {

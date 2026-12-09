@@ -129,7 +129,7 @@ downloads the Allure CLI into `.allure/`.
 Allure report and the JUnit results. You need to set up:
 
 - the Allure Jenkins plugin;
-- tools named `Maven3` and `JDK17`, or edit the names in the file;
+- tools named `Maven3` and `JDK25`, or edit the names in the file;
 - three "Username with password" credentials with the ids `rainbow-user-a`, `rainbow-user-b` and
   `rainbow-user-c`.
 

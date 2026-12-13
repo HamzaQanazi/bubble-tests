@@ -21,8 +21,18 @@ public abstract class BubbleBaseTest extends BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void loginAsUserA() {
         createdBubble = null;
+        bubbles = null; // a failed login below must not leave the previous test's (closed) browser behind
         new LoginPage(driver).open().loginAs(User.A);
-        Assert.assertTrue(new HomePage(driver).isLoaded(), "Setup: User A could not log in");
+        if (!new HomePage(driver).isLoaded()) {
+            // Rainbow is sometimes slow to answer a login late in a long run: reload once; log in again only if the
+            // login form is shown (the app may simply have finished loading late)
+            driver.navigate().refresh();
+            LoginPage login = new LoginPage(driver);
+            if (login.isEmailStepShown()) {
+                login.loginAs(User.A);
+            }
+            Assert.assertTrue(new HomePage(driver).isLoaded(), "Setup: User A could not log in (after one retry)");
+        }
         bubbles = new BubblesPage(driver).open();
     }
 

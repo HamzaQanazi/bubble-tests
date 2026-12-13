@@ -18,6 +18,9 @@ public class RemoveMembersTest extends BubbleBaseTest {
     /** The member search is empty until the contact roster has loaded (see BubblesPage.loadContacts). */
     @BeforeMethod(alwaysRun = true)
     public void loadRoster() {
+        if (bubbles == null) {
+            return; // the login in setup failed: its own failure is the one to read
+        }
         bubbles.loadContacts().open();
     }
 

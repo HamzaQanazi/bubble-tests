@@ -6,13 +6,20 @@ import io.qameta.allure.AttachmentOptions;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
+import org.testng.IConfigurationListener;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 
 import java.io.ByteArrayInputStream;
 import java.util.Map;
 
-public class AllureListener implements ITestListener {
+public class AllureListener implements ITestListener, IConfigurationListener {
+
+    /** A failed @BeforeMethod (e.g. the login in setup) would otherwise leave no screenshot at all. */
+    @Override
+    public void onConfigurationFailure(ITestResult result) {
+        onTestFailure(result);
+    }
 
     @Override
     public void onTestFailure(ITestResult result) {

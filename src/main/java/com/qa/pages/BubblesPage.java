@@ -99,7 +99,15 @@ public class BubblesPage extends BasePage {
 
     @Step("Click 'Create a bubble'")
     public BubblesPage startCreate() {
-        click(CREATE_BUBBLE, "'Create a bubble' button");
+        // On a slow (headless / CI) run the first click can be lost while the list is still rendering, or a late
+        // startup popup covers the page: if the wizard did not open, clear popups and click again.
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            click(CREATE_BUBBLE, "'Create a bubble' button");
+            if (isVisibleWithin(NAME_INPUT, 8)) {
+                return this;
+            }
+            new HomePage(driver).dismissStartupPopups();
+        }
         visible(NAME_INPUT, "Bubble name field");
         return this;
     }

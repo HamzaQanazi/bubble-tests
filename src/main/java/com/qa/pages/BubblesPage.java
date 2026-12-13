@@ -3,9 +3,11 @@ package com.qa.pages;
 import com.qa.config.User;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -29,6 +31,13 @@ public class BubblesPage extends BasePage {
     private static final By CREATE = By.xpath("//button[normalize-space()='Create']");
     private static final By CANCEL = By.xpath("//button[normalize-space()='Cancel']");
     private static final By MEMBER_SEARCH = By.cssSelector("input[id^='tagsInput_input']");
+
+    // "Add members" dialog of an existing bubble (<roomaddparticipants>), opened from the details panel
+    private static final By ADD_MEMBERS = By.cssSelector("conv-room-details-user-list button.room-user-list_button");
+    private static final By ADD_DIALOG = By.cssSelector("roomaddparticipants");
+    private static final By ADD_APPLY = By.xpath("//roomaddparticipants//button[normalize-space()='Apply']");
+    private static final By ADD_CANCEL = By.xpath("//roomaddparticipants//button[normalize-space()='Cancel']");
+    private static final By NO_RESULTS = By.xpath("//*[normalize-space(text())='No results match your search.']");
 
     // open bubble: header kebab -> "Delete bubble" -> confirmation dialog
     private static final By MORE_ACTIONS = By.cssSelector("[id$='conv-more-button--button']");
@@ -65,7 +74,8 @@ public class BubblesPage extends BasePage {
     /** User row in the details panel, below the "Organizer" or "Member" heading. */
     private static By userUnder(String heading, String displayName) {
         String lower = "translate(normalize-space(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
-        return By.xpath("//*[" + lower + "='" + heading + "']/following::conv-room-details-user-list-cell[1]"
+        // the heading carries a count ("MEMBERS (2)"), so match its start; any row below it counts, not only the first
+        return By.xpath("//*[starts-with(" + lower + ",'" + heading + "')]/following::conv-room-details-user-list-cell"
             + "[.//button[normalize-space()=\"" + displayName + "\"]]");
     }
 
@@ -125,11 +135,7 @@ public class BubblesPage extends BasePage {
     public BubblesPage addMember(User user) {
         By result = memberResult(user.displayName());
         for (int attempt = 1; attempt <= 6; attempt++) {
-            // typed like a user (no WebElement.clear(): its events leave the search spinning forever)
-            WebElement field = visible(MEMBER_SEARCH, "Member search field");
-            field.click();
-            field.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
-            field.sendKeys(user.displayName());
+            typeInMemberSearch(user.displayName());
             if (isVisibleWithin(result, 20)) {
                 break;
             }
@@ -140,6 +146,90 @@ public class BubblesPage extends BasePage {
         }
         click(result, "Search result for " + user.displayName());
         return this;
+    }
+
+    /**
+     * Typed with the W3C Actions API (real pointer click + keyboard). WebElement.sendKeys/clear never make
+     * Rainbow send its search request (/api/rainbow/search/v1.0/users), so the search spins forever.
+     */
+    private void typeInMemberSearch(String text) {
+        WebElement field = visible(MEMBER_SEARCH, "Member search field");
+        new Actions(driver).moveToElement(field).click().pause(Duration.ofMillis(500))
+            .sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE)
+            .sendKeys(text)
+            .perform();
+    }
+
+    // ---- "Add members" dialog of an existing bubble (details panel) and the member rows ----
+
+    @Step("Open the 'Add members' dialog of the open bubble")
+    public BubblesPage openAddMembers() {
+        click(ADD_MEMBERS, "'Add members' button of the details panel");
+        visible(MEMBER_SEARCH, "Member search field of the Add members dialog");
+        return this;
+    }
+
+    /** Search only (no selection): types the text and leaves the dialog open. */
+    @Step("Search the Add members dialog for '{0}'")
+    public BubblesPage searchMembers(String text) {
+        typeInMemberSearch(text);
+        return this;
+    }
+
+    @Step("Select {0} in the Add members dialog")
+    public BubblesPage selectMember(User user) {
+        By result = memberResult(user.displayName());
+        // same retry as in the wizard: the first search right after login can stay empty
+        for (int attempt = 1; attempt <= 3 && !isVisibleWithin(result, 20); attempt++) {
+            typeInMemberSearch(user.displayName());
+        }
+        click(result, "Search result for " + user.displayName());
+        return this;
+    }
+
+    @Step("Click 'Apply' in the Add members dialog")
+    public void applyAddMembers() {
+        click(ADD_APPLY, "'Apply' button of the Add members dialog");
+        isGone(ADD_DIALOG);
+    }
+
+    @Step("Click 'Cancel' in the Add members dialog")
+    public void cancelAddMembers() {
+        click(ADD_CANCEL, "'Cancel' button of the Add members dialog");
+        isGone(ADD_DIALOG);
+    }
+
+    @Step("Check the search shows 'No results'")
+    public boolean isNoSearchResultShown() {
+        return isVisibleWithin(NO_RESULTS, 30);
+    }
+
+    @Step("Check {0} is offered in the search results")
+    public boolean isOfferedInSearch(User user) {
+        return isVisibleWithin(memberResult(user.displayName()), 5);
+    }
+
+    /** Rainbow removes the member at once: there is no confirmation dialog. The menu is hover-only, hence JS clicks. */
+    @Step("Remove {0} from the bubble")
+    public void removeMember(User user) {
+        String row = "conv-room-details-user-list-cell[aria-label=\"" + user.displayName() + "\"]";
+        visible(By.cssSelector(row), "Member row of " + user.displayName());
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("document.querySelector(arguments[0] + \" [id$='dropdown-details-userlist--button']\").click()", row);
+        js.executeScript("document.querySelector(arguments[0] + \" rb-dropdown-item[icon='delete'] [role='menuitem']\").click()", row);
+    }
+
+    @Step("Check {0} has no member options menu")
+    public boolean hasMemberMenu(User user) {
+        visible(By.cssSelector("conv-room-details-user-list-cell[aria-label=\"" + user.displayName() + "\"]"),
+            "Row of " + user.displayName());
+        return !driver.findElements(By.cssSelector("conv-room-details-user-list-cell[aria-label=\"" + user.displayName()
+            + "\"] [id$='dropdown-details-userlist--button']")).isEmpty();
+    }
+
+    @Step("Check {0} is no longer listed under Members")
+    public boolean isNotMember(User user) {
+        return isGone(userUnder("member", user.displayName()));
     }
 
     @Step("Click 'Create'")

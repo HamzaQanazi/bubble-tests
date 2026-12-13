@@ -61,7 +61,7 @@ TC_INV_007,Invite Members,Plain member cannot invite others,Negative,Medium,User
 2. Open the bubble members panel",User B,Add/Invite members option is not available to User B,,Not run,"regression, invite, negative, permissions, multiuser"
 TC_INV_008,Invite Members,Invite a non-contact by email,Positive,High,Setup: User A creates a fresh bubble,"1. Open bubble > Add members
 2. Enter an email address that is not a Rainbow contact
-3. Send the invitation",An email inbox you control (e.g. Gmail alias),Invitation is sent; the email appears in the member list as invited/pending; invitation email is received,,Not run,"regression, invite"
+3. Send the invitation",An email inbox you control (e.g. Gmail alias),Invitation is sent; the email appears in the member list as invited/pending; invitation email is received,"Not automated (2026-12-13): typing an email in the Add members search shows ""No results"" (no way to add it by email from the search), and it would send a real email.",Not run,manual only
 TC_INV_009,Invite Members,Cancel a pending invitation,Positive,Medium,Setup: User A creates a bubble and invites User B; B does not respond,"1. Open members panel
 2. Open options for pending User B
 3. Cancel invitation / Remove
@@ -69,13 +69,16 @@ TC_INV_009,Invite Members,Cancel a pending invitation,Positive,Medium,Setup: Use
 TC_INV_010,Invite Members,Member promoted to organizer can invite,Positive,Medium,Setup: User A creates a bubble with User B as accepted member,"1. As A, open options for User B and make B organizer
 2. Log in as User B
 3. Open bubble > Add members, invite User C","User B, User C",Add members option is available to B; User C appears as invited,,Not run,"regression, invite, permissions, multiuser"
+TC_INV_011,Invite Members,Cancel the Add members dialog,Positive,Low,Setup: User A creates a fresh bubble,"1. Open the bubble > Add members
+2. Select User B
+3. Click Cancel",User B,Dialog closes; User B is not added to the bubble,,Not run,"regression, invite"
 TC_REM_001,Remove Members,Owner removes a member,Positive,High,User B is a member of A's bubble; User A logged in,"1. Open bubble members panel
 2. Open options for User B
 3. Click Remove
 4. Confirm",User B,User B disappears from the member list; member count decreases by 1,,Not run,"smoke, regression, remove"
 TC_REM_002,Remove Members,Cancel member removal,Positive,Low,User B is a member of A's bubble,"1. Open options for User B
 2. Click Remove
-3. Click Cancel in the confirmation",User B,User B remains in the member list,,Not run,"regression, remove"
+3. Click Cancel in the confirmation",User B,User B remains in the member list,"Not applicable (2026-12-13): Rainbow removes the member immediately, there is no confirmation dialog to cancel.",Not run,manual only
 TC_REM_003,Remove Members,Removed member loses access,Positive,High,"Setup: User A creates a fresh bubble, adds User B, then removes B (no dependency on TC_REM_001)","1. Log in as User B
 2. Open bubbles list / the bubble",User B,Bubble is no longer active for B; B cannot send messages in it,,Not run,"regression, remove, multiuser"
 TC_REM_004,Remove Members,Owner cannot remove themselves,Negative,Medium,User A owns a bubble,"1. Open bubble members panel
@@ -83,6 +86,9 @@ TC_REM_004,Remove Members,Owner cannot remove themselves,Negative,Medium,User A 
 TC_REM_005,Remove Members,Re-invite a removed member,Positive,Medium,"Setup: User A creates a bubble, adds User B, then removes B","1. Open bubble > Add members
 2. Search and select User B
 3. Confirm",User B,User B can be invited again and appears as invited; no error,,Not run,"regression, remove"
+TC_REM_006,Remove Members,Removing one member keeps the others,Positive,Medium,Setup: User A creates a bubble with User B and User C,"1. Open the members panel
+2. Open options for User B
+3. Click Remove member","User B, User C",User B disappears; User C is still listed,,Not run,"regression, remove"
 TC_EDT_001,Edit Bubble,Edit bubble name with a valid value,Positive,High,User A owns a bubble,"1. Open bubble settings/edit
 2. Replace the name
 3. Click Save",New name: Edited_<timestamp>,New name is shown in the bubbles list and bubble header,,Not run,"smoke, regression, edit"

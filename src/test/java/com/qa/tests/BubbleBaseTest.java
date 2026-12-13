@@ -37,6 +37,18 @@ public abstract class BubbleBaseTest extends BaseTest {
         return "Auto_Bubble_" + System.currentTimeMillis();
     }
 
+    /** Setup helper: a bubble created through the wizard with the given members (pending), registered for cleanup. */
+    protected String createBubbleWithMembers(User... members) {
+        String name = uniqueName();
+        bubbles.startCreate().enterName(name).toMembersStep();
+        for (User member : members) {
+            bubbles.addMember(member);
+        }
+        bubbles.toIllustrationStep().confirmCreate();
+        createdBubble = name;
+        return name;
+    }
+
     /** Setup helper: a fresh bubble owned by User A, open and ready, registered for cleanup. */
     protected String createFreshBubble() {
         String name = uniqueName();
